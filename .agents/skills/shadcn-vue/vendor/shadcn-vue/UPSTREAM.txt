@@ -1,0 +1,8 @@
+Source: https://github.com/unovue/shadcn-vue/tree/dd3ff4ccbb46a15081e841570e51a5a2ace095cf/skills/shadcn-vue
+Branch: dev (default)
+Fetched: 2026-08-28
+Official install (ecosystem): `pnpm dlx skills add unovue/shadcn-vue` — see https://www.shadcn-vue.com/docs/skills
+Registry index snapshot: https://www.shadcn-vue.com/r/index.json (66 items on 2026-08-28)
+Component sources compared against: https://www.shadcn-vue.com/r/styles/new-york-v4/<name>.json
+Local file note: upstream SKILL.md is stored as official-shadcn-vue-workflow.md with its original frontmatter removed to avoid exposing the vendored copy as a separate local skill.
+Version note: the upstream bundle documents a newer CLI/registry generation than this project uses (nova/vega presets, data-icon, Field-based forms). Deviations that matter here are listed in ../../rules/termux-panel.md — read that before following the vendored text literally.

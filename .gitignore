@@ -1,0 +1,23 @@
+# Go build output
+/panel
+/panel-*
+*.exe
+
+# Runtime config (contains the password hash)
+/panel.yaml
+
+# Frontend
+web/node_modules/
+web/dist/*
+!web/dist/index.html
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Local UI component backups
+/web/.ui-backup-*/
+
+# Logs
+*.log

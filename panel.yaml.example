@@ -1,0 +1,86 @@
+# termux-panel 配置示例
+#
+# 复制成 panel.yaml 放在二进制旁边，或用 -config 指定路径。
+# 首次运行请先执行 ./panel -set-password，密码哈希会写回本文件。
+
+# 监听地址。默认只听回环，改成 0.0.0.0 才能从局域网访问。
+# 注意：proot 里绑不了 1024 以下的端口，要 80 请在路由器上做转发。
+listen: "0.0.0.0:7431"
+
+# 由 -set-password 写入的 argon2id 哈希，不要手改。
+password_hash: ""
+
+# 会话有效期（小时）。
+session_hours: 720
+
+# 采样间隔与历史深度。历史只存内存，不落盘 —— 手机闪存的写入寿命有限，
+# 一个后台进程每秒写一次是最容易把它耗掉的方式。
+# 24 小时 @ 3 秒 ≈ 28800 个采样点 ≈ 3.1 MiB。
+sample_seconds: 3
+history_hours: 24
+
+# 网页终端使用的 shell 与初始窗口大小。
+shell: "/bin/bash"
+terminal_rows: 24
+terminal_cols: 80
+
+# 电池。这两项面板自己发现不了，也可以在网页的「设置」页里填。
+#
+# Android 的 SELinux 拒绝 /sys/class/power_supply，所以电量只能从某个
+# thermal zone 读。高通设备上通常是 type 恰好为 "soc" 的那个 ——
+# State Of Charge（电量百分比），不是 System on Chip（芯片温度）。
+# 按 type 字符串匹配而不是 zone 编号，因为编号在不同内核版本间会变。
+#
+# 怎么确认：跑 ./panel -diag 看列出来的候选，或者直接在设置页的下拉框里
+# 挑一个，把读数和手机自己显示的电量对一下。留空表示不启用。
+#
+# 电池温度和充放电电流不需要配置：type 为 "battery" 的 zone 给温度，
+# 高通 BCL 的 "…-ibat-lvl0" 给实时电流（mA，负数表示正在充电），
+# 这两个名字没有歧义，面板会自动识别。
+battery:
+  charge_zone_type: ""     # 例如 "soc"
+  capacity_mah: 0          # 标称容量，只用来估算剩余续航；0 表示不估算
+
+# 文件管理器可见的目录。这个列表就是权限边界 —— 列表之外的路径完全不可达，
+# 指向外部的软链接也会被拒绝。按需收窄，别习惯性写 /。
+file_roots:
+  - name: home
+    path: "/root"
+    write: true
+  - name: www
+    path: "/var/www"
+    write: true
+  - name: etc
+    path: "/etc"
+    write: false
+
+# 被面板托管的进程。面板自己就是 supervisor，不需要 systemd 或 supervisord。
+#
+# 这一段也可以完全在网页上管理（服务页 → 新建服务 / 编辑 / 删除），改动会写回
+# panel.yaml。注意面板改写这个文件时不保留手写注释；运行中的服务不能改，要先停止。
+# 服务名可以用中文，但不能含空格或斜杠，也不能以点开头。
+services:
+  - name: nginx
+    command: "nginx -g 'daemon off;'"
+    dir: "/"
+    autostart: true
+    autorestart: true
+    # 停止时发送的信号：TERM（默认）/ INT / HUP / QUIT / KILL。
+    # 信号发给整个进程组，所以 shell 拉起的子进程不会变成孤儿。
+    stop_signal: QUIT
+
+  - name: my-api
+    command: "./server --port 3000"
+    dir: "/opt/my-api"
+    autostart: true
+    autorestart: true
+    env:
+      NODE_ENV: production
+      TZ: Asia/Shanghai
+
+  - name: 备份脚本
+    command: "bash /opt/scripts/backup.sh"
+    dir: "/opt/scripts"
+    # 一次性任务：不自动启动，跑完也不重拉。
+    autostart: false
+    autorestart: false

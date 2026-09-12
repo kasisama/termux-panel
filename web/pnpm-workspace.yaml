@@ -1,0 +1,6 @@
+# pnpm 11 asks before running a dependency's install scripts. vue-demi's
+# postinstall picks its Vue 2 / Vue 3 shim, and @vueuse/core needs it to have
+# run, so it is allowed explicitly here rather than left to an interactive
+# prompt that would block a scripted build.
+allowBuilds:
+  vue-demi: true
