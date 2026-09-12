@@ -13,12 +13,13 @@
 - **构建 / 部署**：`build.ps1` 一条命令交叉编译；Termux:Boot 开机脚本；`-diag` 诊断。
 - **前端迁移**：2026-08-28 把手写 UI 组件全部换成 shadcn-vue registry 组件（46 文件），
   旧手写版本备份在 `web/.ui-backup-2026-08-28/`（不入库）。
-- **2026-09-12**：初始化 git 仓库与记忆库；发布前隐私清理；`.agents/`（shadcn-vue 技能配置）
-  随仓库提交；准备首次公开提交。
+- **2026-09-12**：初始化 git 仓库与记忆库；发布前隐私清理；**首次公开推送完成** ——
+  https://github.com/zhunpanc/termux-panel （main，首个提交 `6f9639a`，172 个文件）。
 
 ## 待构建 / 待办
 
 - 尚无 LICENSE 文件（公开仓库建议补一个）。
+- 仓库已上线，后续可考虑：Go 测试 + 前端构建的 CI；GitHub Releases 发 arm64 二进制。
 - 已知组件偏差尚未迁移（来自 `.agents/skills/shadcn-vue/rules/termux-panel.md`）：
   - `StatTile.vue` 手写 meter div → registry `progress`
   - 手写 `IconLoader2 + animate-spin` → registry `spinner`（LoginView / ServicesView ×2 / FilesView ×2）
@@ -27,8 +28,6 @@
   - `<p role="alert">` → `alert`（LoginView.vue）
   - `FilesView` 的按钮行标签页 → `tabs`（可关闭多标签，`Tabs` 不直接建模，需先讨论）
   - `MetricChart` 的 uPlot → `chart`（Unovis）—— **刻意保留**（包体积），不要擅自替换
-- push 到 GitHub 后，把仓库地址与 CI / Release 计划补进本文件。
-- 沙箱里 Git Credential Manager 因命名管道限制不可用；本机 push 或提高沙箱权限后重试。
 
 ## 已知问题 / 环境限制
 
@@ -40,6 +39,7 @@
 - 上传文件夹依赖 `<input webkitdirectory>`，Android 浏览器基本不支持。
 - 运行中的服务不能编辑 / 删除（配置与命令必须一致，先停止）。
 - 不要端口转发到公网；外网访问用 Tailscale。
+- 受限会话里 push 需要 `danger-full-access` 提权（GCM 依赖命名管道）+ 本机代理 `127.0.0.1:7897`。
 
 ## 决策演变
 
