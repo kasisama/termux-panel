@@ -130,7 +130,7 @@ async function save() {
       <header>
         <h1 class="text-lg font-semibold">设置</h1>
         <p class="text-muted-foreground text-sm">
-          这里配置面板无法自己发现的东西。改动写回 panel.yaml。
+          查看电池读数和采样设置。
         </p>
       </header>
 
@@ -141,16 +141,14 @@ async function save() {
             电池
           </CardTitle>
           <CardDescription>
-            Android 拒绝了 /sys/class/power_supply，所以电量只能从某个 thermal zone 读。
-            高通设备上通常是 type 为 <code class="font-mono">soc</code> 的那个 ——
-            State Of Charge（电量），不是 System on Chip（温度）。
+            优先读取系统提供的电量、温度和充电状态。这里的设置只影响监控，不会调整充电策略。
           </CardDescription>
         </CardHeader>
 
         <CardContent class="grid gap-4 px-4">
           <!-- NativeSelect's wrapper is w-fit upstream; the zone labels are long
                enough that it has to be held to the column width instead. -->
-          <div class="grid gap-1.5 *:data-[slot=native-select-wrapper]:w-full">
+          <div v-if="zones.length" class="grid gap-1.5 *:data-[slot=native-select-wrapper]:w-full">
             <div class="flex items-center justify-between gap-2">
               <Label for="charge-zone">电量数据来源</Label>
               <Button variant="ghost" size="sm" :disabled="refreshing" @click="loadZones">
@@ -159,7 +157,7 @@ async function save() {
               </Button>
             </div>
             <NativeSelect id="charge-zone" v-model="form.charge_zone_type" :disabled="loading">
-              <NativeSelectOption value="">不启用（电量显示为不可读）</NativeSelectOption>
+              <NativeSelectOption value="">使用系统电量</NativeSelectOption>
               <NativeSelectOptGroup v-if="candidates.length > 0" label="可能是电量（读数在 0–100）">
                 <NativeSelectOption v-for="zone in candidates" :key="zone.type" :value="zone.type">
                   {{ zoneLabel(zone) }}
@@ -188,8 +186,7 @@ async function save() {
               placeholder="4000"
             />
             <p class="text-muted-foreground text-xs">
-              只用来估算剩余续航。填 0 表示不估算。内核里的 charge_full 也在被拒的
-              power_supply 目录下，所以只能手填 —— 看电池上的标称值或者机型参数。
+              有实时电流数据时可用于估算续航。填 0 表示不估算。
             </p>
           </div>
 
@@ -234,6 +231,8 @@ async function save() {
               <div class="font-medium">
                 <Badge v-if="battery.status === 'Charging'" variant="ok">充电中</Badge>
                 <Badge v-else-if="battery.status === 'Discharging'" variant="secondary">放电中</Badge>
+                <Badge v-else-if="battery.status === 'Not charging'" variant="secondary">未充电</Badge>
+                <Badge v-else-if="battery.status === 'Full'" variant="ok">已充满</Badge>
                 <Badge v-else variant="outline">未知</Badge>
               </div>
             </div>

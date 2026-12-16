@@ -1,0 +1,15 @@
+[program:panel]
+directory=%(ENV_HOME)s/termux-panel
+command=/usr/bin/python3 start-panel.py
+environment=PANEL_BATTERY_TEMP_UNIT="deciC",GOMEMLIMIT="96MiB",PANEL_IP="127.0.0.1"
+autostart=true
+autorestart=true
+startsecs=3
+startretries=5
+stopwaitsecs=20
+stopasgroup=true
+killasgroup=true
+redirect_stderr=true
+stdout_logfile=%(ENV_HOME)s/.services/panel.log
+stdout_logfile_maxbytes=1MB
+stdout_logfile_backups=2

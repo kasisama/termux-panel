@@ -1,3 +1,4 @@
 # Shell scripts are executed on Linux (Termux / proot).
 # Keep LF in the working copy too, or the shebang breaks with a CRLF checkout.
 *.sh text eol=lf
+deploy/a9x/* text eol=lf

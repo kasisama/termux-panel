@@ -1,0 +1,13 @@
+listen: "127.0.0.1:7431"
+password_hash: ""
+session_hours: 720
+sample_seconds: 3
+history_hours: 24
+shell: "/bin/bash"
+terminal_rows: 24
+terminal_cols: 80
+file_roots:
+  - name: projects
+    path: "/srv/projects"
+    write: true
+services: []

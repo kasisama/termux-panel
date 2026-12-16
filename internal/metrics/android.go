@@ -364,10 +364,8 @@ func readBattery() Battery {
 		if raw, err := os.ReadFile(filepath.Join(dir, "status")); err == nil {
 			out.Status = internStatus(string(raw))
 		}
-		// power_supply temp is deci-degrees, but readTemp's heuristic covers the
-		// vendors that disagree.
-		if v, ok := readTemp(filepath.Join(dir, "temp")); ok {
-			out.TempC, out.HasTemp = float32(v), true
+		if v, ok := readPackTemp(filepath.Join(dir, "temp")); ok {
+			out.TempC, out.HasTemp = v, true
 		}
 	}
 
@@ -403,6 +401,19 @@ func readBattery() Battery {
 
 	out.Present = dir != "" || out.HasTemp || out.HasCurrent || out.Percent >= 0
 	return out
+}
+
+// OPPO reports power_supply temperature in tenths of a degree even below 20°C.
+func readPackTemp(path string) (float32, bool) {
+	if os.Getenv("PANEL_BATTERY_TEMP_UNIT") != "deciC" {
+		v, ok := readTemp(path)
+		return float32(v), ok
+	}
+	raw, err := readInt(path)
+	if err != nil || raw < -500 || raw > 1000 {
+		return 0, false
+	}
+	return float32(raw) / 10, true
 }
 
 func readInt(path string) (int, error) {

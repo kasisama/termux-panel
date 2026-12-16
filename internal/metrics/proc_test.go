@@ -28,6 +28,20 @@ func writeTemp(t *testing.T, name, content string) string {
 	return path
 }
 
+func TestOppoPackTemp(t *testing.T) {
+	t.Setenv("PANEL_BATTERY_TEMP_UNIT", "deciC")
+	for raw, want := range map[string]float32{"317\n": 31.7, "200": 20, "189": 18.9, "0": 0, "-20": -2} {
+		if got, ok := readPackTemp(writeTemp(t, "temp", raw)); !ok || got != want {
+			t.Errorf("raw %q: got %v, %v; want %v", raw, got, ok, want)
+		}
+	}
+	for _, raw := range []string{"", "unknown", "-40000"} {
+		if _, ok := readPackTemp(writeTemp(t, "temp", raw)); ok {
+			t.Errorf("accepted invalid temperature %q", raw)
+		}
+	}
+}
+
 func TestReadCPUTimesExcludesIdleAndIowait(t *testing.T) {
 	// user=10 nice=20 system=30 idle=40 iowait=50 irq=60 softirq=70 steal=80
 	path := writeTemp(t, "stat", "cpu  10 20 30 40 50 60 70 80\ncpu0 1 1 1 1 1\n")

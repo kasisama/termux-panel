@@ -1,5 +1,7 @@
 # termux-panel
 
+本分支同时支持 OPPO A9x 的 Android 11 + Magisk + Debian ARM64 chroot 环境。详见 [A9x 部署与验证](deploy/a9x/README.md)。手机电池信息通过只读挂载提供，面板使用普通账户运行。下文保留上游 Termux + proot 用法。
+
 跑在 Termux + proot 里的轻量控制面板：实时指标、服务托管、文件管理、网页终端。
 前端编译进二进制，**部署就是上传一个文件**。
 

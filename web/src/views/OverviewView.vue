@@ -139,12 +139,14 @@ const batteryDetail = computed(() => {
   const parts: string[] = []
   if (b.status === 'Charging') parts.push('充电中')
   else if (b.status === 'Discharging') parts.push('放电中')
+  else if (b.status === 'Not charging') parts.push('未充电')
+  else if (b.status === 'Full') parts.push('已充满')
   else if (b.status !== 'Unknown') parts.push(b.status)
 
   if (b.has_current) parts.push(`${Math.abs(b.current_ma)} mA`)
   // Only when the tile itself is showing the charge level, or the temperature
   // would appear twice.
-  if (b.percent >= 0 && b.has_temp) parts.push(degrees(b.temp_c))
+  if (b.percent >= 0 && b.has_temp) parts.push(degrees(b.temp_c) + 'C')
   if (b.percent < 0) parts.push('电量不可读')
 
   const remaining = runtimeSeconds.value
@@ -237,7 +239,7 @@ const loadDetail = computed(() => {
           label="电池"
           :icon="IconBattery2"
           :value="batteryValue"
-          :percent="latest?.battery.percent && latest.battery.percent >= 0 ? latest.battery.percent : undefined"
+          :percent="latest && latest.battery.percent >= 0 ? latest.battery.percent : undefined"
           :tone="batteryTone"
           :detail="batteryDetail"
         />
@@ -324,8 +326,8 @@ const loadDetail = computed(() => {
             <span class="text-muted-foreground"> —— {{ source.note }}</span>
           </div>
           <p v-if="deviceLimits.length > 0" class="text-muted-foreground text-xs">
-            这些是 Android 的 SELinux 策略决定的，不是面板的问题。在手机上跑
-            <code class="font-mono">./panel -diag</code> 可以看到每个数据源的实际情况。
+            部分传感器可能未挂载或没有读取权限。运行
+            <code class="font-mono">./panel -diag</code> 可检查各项数据来源。
           </p>
           <p v-if="stalled" class="text-muted-foreground text-xs">
             采集卡在某个内核读取上。Go 无法中断已经进入内核的读操作，所以面板只能等它返回 ——
